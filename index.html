@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MorseQuest — Learn Morse Code Through Games</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --primary: #f59e0b;
+      --primary-glow: rgba(245, 158, 11, 0.35);
+      --secondary: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --radius: 16px;
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      max-width: 960px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .beacon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #d97706);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+      color: #0f172a;
+      box-shadow: 0 0 18px var(--primary-glow);
+      transition: transform 0.1s, filter 0.1s;
+    }
+
+    .beacon.active {
+      transform: scale(1.12);
+      filter: brightness(1.3);
+      box-shadow: 0 0 30px var(--primary);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--surface-light);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill strong { color: var(--primary); }
+
+    /* Navigation Tabs */
+    nav {
+      width: 100%;
+      max-width: 960px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 2px solid transparent;
+      color: var(--muted);
+      padding: 12px 8px;
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: #273549;
+    }
+
+    .tab-btn.active {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn .icon { font-size: 1.35rem; }
+
+    /* Main Container */
+    main {
+      width: 100%;
+      max-width: 960px;
+      padding: 0 20px 40px;
+      flex: 1;
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--surface-light);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Settings Strip */
+    .controls-bar {
+      width: 100%;
+      max-width: 960px;
+      padding: 0 20px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(30, 41, 59, 0.7);
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--surface-light);
+    }
+
+    select, input[type="range"] {
+      accent-color: var(--primary);
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--surface-light);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.85rem;
+    }
+
+    /* Academy Grid */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 { margin: 0; font-size: 1.3rem; }
+    .section-head p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 10px;
+    }
+
+    .char-card {
+      background: var(--bg);
+      border: 2px solid var(--surface-light);
+      border-radius: 14px;
+      padding: 12px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+    }
+
+    .char-card:hover {
+      border-color: var(--secondary);
+      transform: translateY(-2px);
+    }
+
+    .char-card.playing {
+      border-color: var(--primary);
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: 0 0 18px var(--primary-glow);
+    }
+
+    .char-card.mastered::after {
+      content: "★";
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      font-size: 0.75rem;
+      color: var(--success);
+    }
+
+    .char-card .letter {
+      font-size: 1.6rem;
+      font-weight: 800;
+      display: block;
+    }
+
+    .char-card .morse {
+      font-family: monospace;
+      font-size: 1.05rem;
+      letter-spacing: 2px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .academy-spotlight {
+      margin-top: 20px;
+      background: var(--bg);
+      border: 1px solid var(--surface-light);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    /* Visual Signal Bar (Dots & Dashes) */
+    .signal-display {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 10px 18px;
+      background: var(--bg);
+      border-radius: 14px;
+      border: 1px solid var(--surface-light);
+      flex-wrap: wrap;
+    }
+
+    .sym-dot, .sym-dash {
+      background: var(--primary);
+      border-radius: 999px;
+      height: 18px;
+      transition: transform 0.12s, background 0.12s, box-shadow 0.12s;
+    }
+
+    .sym-dot { width: 18px; }
+    .sym-dash { width: 48px; }
+
+    .sym-dot.lit, .sym-dash.lit {
+      background: #fff;
+      transform: scale(1.25);
+      box-shadow: 0 0 18px var(--primary);
+    }
+
+    .sym-ghost {
+      opacity: 0.28;
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--primary);
+      color: #0f172a;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover { filter: brightness(1.08); }
+    .btn:active { transform: scale(0.96); }
+
+    .btn-secondary {
+      background: var(--surface-light);
+      color: var(--text);
+    }
+
+    .btn-sky {
+      background: var(--secondary);
+      color: #0f172a;
+    }
+
+    /* Decoder Quiz & Arcade */
+    .game-stage {
+      text-align: center;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .lamp {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      margin: 14px auto;
+      background: #0f172a;
+      border: 4px solid var(--surface-light);
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      transition: all 0.08s;
+    }
+
+    .lamp.on {
+      background: var(--primary);
+      border-color: #fde68a;
+      box-shadow: 0 0 40px var(--primary);
+      color: #0f172a;
+      transform: scale(1.06);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .option-btn {
+      background: var(--bg);
+      border: 2px solid var(--surface-light);
+      color: var(--text);
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover { border-color: var(--secondary); }
+    .option-btn.correct {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .feedback {
+      min-height: 28px;
+      margin-top: 14px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    /* Telegraph Hero (Sender) */
+    .target-word-box {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 16px 0;
+      flex-wrap: wrap;
+    }
+
+    .target-char {
+      min-width: 54px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--bg);
+      border: 2px solid var(--surface-light);
+      font-size: 1.8rem;
+      font-weight: 900;
+    }
+
+    .target-char.current {
+      border-color: var(--primary);
+      box-shadow: 0 0 16px var(--primary-glow);
+      color: var(--primary);
+    }
+
+    .target-char.done {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+    }
+
+    .key-deck {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .dual-paddles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .paddle-btn {
+      padding: 24px 16px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      border-radius: 18px;
+      border: 3px solid var(--surface-light);
+      background: linear-gradient(180deg, #273549, #131c2e);
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: 0 6px 0 #090e1a;
+      transition: transform 0.06s, box-shadow 0.06s;
+    }
+
+    .paddle-btn:active, .paddle-btn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #090e1a;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .straight-key {
+      width: 100%;
+      padding: 26px 20px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      border-radius: 18px;
+      border: 3px solid var(--primary);
+      background: radial-gradient(circle, rgba(245,158,11,0.2), #0f172a);
+      color: var(--primary);
+      cursor: pointer;
+      transition: transform 0.06s, background 0.06s;
+    }
+
+    .straight-key.pressed {
+      transform: scale(0.98);
+      background: var(--primary);
+      color: #0f172a;
+      box-shadow: 0 0 30px var(--primary);
+    }
+
+    /* Arcade HUD */
+    .arcade-hud {
+      display: flex;
+      justify-content: space-around;
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      border: 1px solid var(--surface-light);
+    }
+
+    .hud-item span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .hud-item strong {
+      font-size: 1.4rem;
+      color: var(--secondary);
+    }
+
+    @media (max-width: 640px) {
+      nav { grid-template-columns: repeat(2, 1fr); }
+      .options-grid { grid-template-columns: 1fr 1fr; }
+      .tab-btn { padding: 10px 6px; font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="beacon" id="headerBeacon">•••</div>
+      <div>
+        <h1>MorseQuest</h1>
+        <span>Playful Morse Code Academy for All Ages</span>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="pill">⚡ XP: <strong id="xpDisplay">0</strong></div>
+      <div class="pill">🔥 Streak: <strong id="streakDisplay">0</strong></div>
+      <div class="pill">🏆 Best Blitz: <strong id="bestBlitzDisplay">0</strong></div>
+    </div>
+  </header>
+
+  <div class="controls-bar">
+    <div class="control-group">
+      <label for="tierSelect">Age / Skill Tier:</label>
+      <select id="tierSelect">
+        <option value="explorer">🌱 Explorer (Ages 5+ • Core Letters)</option>
+        <option value="pathfinder" selected>🧭 Pathfinder (All Ages • A–Z)</option>
+        <option value="pro">📻 Radio Pro (A–Z + 0–9 • Audio Focus)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="wpmRange">Speed: <strong id="wpmLabel">13</strong> WPM</label>
+      <input type="range" id="wpmRange" min="7" max="24" value="13" />
+    </div>
+
+    <div class="control-group">
+      <label>
+        <input type="checkbox" id="hintToggle" checked />
+        Show Visual Hints
+      </label>
+    </div>
+  </div>
+
+  <nav>
+    <button class="tab-btn active" data-tab="academy">
+      <span class="icon">📘</span> Academy
+    </button>
+    <button class="tab-btn" data-tab="decoder">
+      <span class="icon">🎧</span> Signal Decoder
+    </button>
+    <button class="tab-btn" data-tab="sender">
+      <span class="icon">⚡</span> Telegraph Hero
+    </button>
+    <button class="tab-btn" data-tab="arcade">
+      <span class="icon">🚀</span> Signal Blitz
+    </button>
+  </nav>
+
+  <main>
+    <!-- 1. ACADEMY -->
+    <section id="academy" class="panel active">
+      <div class="section-head">
+        <div>
+          <h2>Interactive Morse Chart</h2>
+          <p>Tap any tile to hear its rhythm, see the flashes, and learn its memory trick.</p>
+        </div>
+        <button class="btn btn-sky" id="playSosBtn">🆘 Hear "SOS"</button>
+      </div>
+
+      <div class="char-grid" id="academyGrid"></div>
+
+      <div class="academy-spotlight" id="academySpotlight">
+        <div>
+          <strong style="font-size: 1.25rem;" id="spotTitle">Select any letter above</strong>
+          <div style="color: var(--muted); margin-top: 4px;" id="spotMnemonic">
+            Short sound = Dot (•) • Long sound = Dash (▬)
+          </div>
+        </div>
+        <div class="signal-display" id="academySignal"></div>
+      </div>
+    </section>
+
+    <!-- 2. SIGNAL DECODER -->
+    <section id="decoder" class="panel">
+      <div class="game-stage">
+        <h2>🎧 Signal Decoder</h2>
+        <p style="color: var(--muted);">Listen to the transmission and pick the matching character!</p>
+
+        <div class="lamp" id="decoderLamp">📡</div>
+        <div class="signal-display" id="decoderSignal" style="margin-bottom: 14px;"></div>
+
+        <button class="btn" id="replayDecoderBtn">🔊 Play Signal Again</button>
+
+        <div class="options-grid" id="decoderOptions"></div>
+        <div class="feedback" id="decoderFeedback"></div>
+      </div>
+    </section>
+
+    <!-- 3. TELEGRAPH HERO -->
+    <section id="sender" class="panel">
+      <div class="game-stage">
+        <h2>⚡ Telegraph Hero</h2>
+        <p style="color: var(--muted);">
+          Send the highlighted letter! Tap <strong>DOT / DASH</strong> buttons, or hold the <strong>Straight Key / Spacebar</strong>.
+        </p>
+
+        <div class="target-word-box" id="senderWordBox"></div>
+
+        <div style="margin-bottom: 10px; color: var(--muted); font-size: 0.9rem;">
+          Hint for <strong id="senderHintChar" style="color:var(--primary)">-</strong>:
+          <span id="senderHintText" style="font-family: monospace; font-weight: 800; color: var(--text);"></span>
+        </div>
+
+        <div class="signal-display" id="senderInputDisplay">
+          <span style="color: var(--muted); font-size: 0.9rem;">Your tapped signals appear here...</span>
+        </div>
+
+        <div class="key-deck">
+          <div class="dual-paddles">
+            <button class="paddle-btn" id="dotPaddle">● DOT <small style="display:block;font-weight:400;font-size:0.75rem;color:var(--muted)">Key: Z or .</small></button>
+            <button class="paddle-btn" id="dashPaddle">▬ DASH <small style="display:block;font-weight:400;font-size:0.75rem;color:var(--muted)">Key: X or -</small></button>
+          </div>
+
+          <button class="straight-key" id="straightKey">
+            ⚡ HOLD STRAIGHT KEY (or Spacebar) — Quick tap = Dot • Hold = Dash
+          </button>
+
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-secondary" id="clearSenderBtn">⌫ Clear Letter</button>
+            <button class="btn btn-secondary" id="skipSenderBtn">⏭ New Word</button>
+          </div>
+        </div>
+
+        <div class="feedback" id="senderFeedback"></div>
+      </div>
+    </section>
+
+    <!-- 4. SIGNAL BLITZ (ARCADE) -->
+    <section id="arcade" class="panel">
+      <div class="game-stage">
+        <h2>🚀 60-Second Signal Blitz</h2>
+        <p style="color: var(--muted);">Decode as many incoming beacons as you can before the clock hits zero!</p>
+
+        <div class="arcade-hud">
+          <div class="hud-item"><span>Time Left</span><strong id="blitzTimer">60s</strong></div>
+          <div class="hud-item"><span>Score</span><strong id="blitzScore">0</strong></div>
+          <div class="hud-item"><span>Combo</span><strong id="blitzCombo">x1</strong></div>
+        </div>
+
+        <div id="blitzIdle">
+          <button class="btn" id="startBlitzBtn" style="font-size: 1.2rem; padding: 16px 32px;">
+            🚀 Start 60s Blitz
+          </button>
+        </div>
+
+        <div id="blitzActive" style="display: none;">
+          <div class="lamp" id="blitzLamp">🛰️</div>
+          <div class="signal-display" id="blitzSignal" style="margin-bottom: 12px;"></div>
+          <button class="btn btn-secondary" id="replayBlitzBtn">🔊 Replay</button>
+          <div class="options-grid" id="blitzOptions"></div>
+          <div class="feedback" id="blitzFeedback"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================
+    // 1. MORSE DICTIONARY & KID-FRIENDLY MNEMONICS
+    // =========================================================
+    const MORSE = {
+      A: { code: ".-",   word: "a-PART" },
+      B: { code: "-...", word: "BOOT-to-the-head" },
+      C: { code: "-.-.", word: "CO-ca-CO-la" },
+      D: { code: "-..",  word: "DOG-did-it" },
+      E: { code: ".",    word: "Eh!" },
+      F: { code: "..-.", word: "did-she-LIKE-it" },
+      G: { code: "--.",  word: "GOOD-GOAT-s" },
+      H: { code: "....", word: "hip-pi-ty-hop" },
+      I: { code: "..",   word: "i-t" },
+      J: { code: ".---", word: "in-JAW-JAW-JAW" },
+      K: { code: "-.-",  word: "KAN-ga-ROO" },
+      L: { code: ".-..", word: "li-NO-le-um" },
+      M: { code: "--",   word: "MO-MO" },
+      N: { code: "-.",   word: "NA-vy" },
+      O: { code: "---",  word: "OH-MY-GOD" },
+      P: { code: ".--.", word: "a-POO-PY-cat" },
+      Q: { code: "--.-", word: "GOD-SAVE-the-QUEEN" },
+      R: { code: ".-.",  word: "ro-TA-tion" },
+      S: { code: "...",  word: "si-si-si" },
+      T: { code: "-",    word: "TALL" },
+      U: { code: "..-",  word: "un-der-GO" },
+      V: { code: "...-", word: "vic-to-ry-VEE" },
+      W: { code: ".--",  word: "the-WORLD-WAR" },
+      X: { code: "-..-", word: "X-marks-the-SPOT" },
+      Y: { code: "-.--", word: "YEL-low-YO-YO" },
+      Z: { code: "--..", word: "ZINC-ZOO-keep-er" },
+      0: { code: "-----", word: "Five Dashes" },
+      1: { code: ".----", word: "One Dot, Four Dashes" },
+      2: { code: "..---", word: "Two Dots, Three Dashes" },
+      3: { code: "...--", word: "Three Dots, Two Dashes" },
+      4: { code: "....-", word: "Four Dots, One Dash" },
+      5: { code: ".....", word: "Five Dots" },
+      6: { code: "-....", word: "One Dash, Four Dots" },
+      7: { code: "--...", word: "Two Dashes, Three Dots" },
+      8: { code: "---..", word: "Three Dashes, Two Dots" },
+      9: { code: "----.", word: "Four Dashes, One Dot" }
+    };
+
+    const TIERS = {
+      explorer:   ["E","T","A","I","M","N","O","S","H","R"],
+      pathfinder: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),
+      pro:        "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split("")
+    };
+
+    const FUN_WORDS = {
+      explorer:   ["HI", "SOS", "MOM", "EAT", "SUN", "CAT", "TEA", "ANT", "MAN", "HAT"],
+      pathfinder: ["SOS", "CAT", "STAR", "CODE", "PLAY", "MOON", "HERO", "SHIP", "WAVE", "BEEP"],
+      pro:        ["SOS", "73", "CQ", "RADIO", "MORSE", "CODE9", "SIGNAL", "BEACON", "ALPHA1", "ORBIT"]
+    };
+
+    // =========================================================
+    // 2. STATE & PERSISTENCE
+    // =========================================================
+    const state = {
+      xp: 0,
+      streak: 0,
+      bestBlitz: 0,
+      mastered: {},
+      tier: "pathfinder",
+      wpm: 13,
+      showHints: true,
+      activeTab: "academy"
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("morsequest_v1"));
+        if (saved) Object.assign(state, saved);
+      } catch (_) {}
+      document.getElementById("tierSelect").value = state.tier;
+      document.getElementById("wpmRange").value = state.wpm;
+      document.getElementById("wpmLabel").textContent = state.wpm;
+      document.getElementById("hintToggle").checked = state.showHints;
+      updateStatsUI();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("morsequest_v1", JSON.stringify({
+          xp: state.xp,
+          streak: state.streak,
+          bestBlitz: state.bestBlitz,
+          mastered: state.mastered,
+          tier: state.tier,
+          wpm: state.wpm,
+          showHints: state.showHints
+        }));
+      } catch (_) {}
+    }
+
+    function updateStatsUI() {
+      document.getElementById("xpDisplay").textContent = state.xp;
+      document.getElementById("streakDisplay").textContent = state.streak;
+      document.getElementById("bestBlitzDisplay").textContent = state.bestBlitz;
+    }
+
+    function awardXP(amount, charMastered = null) {
+      state.xp += amount;
+      state.streak += 1;
+      if (charMastered) state.mastered[charMastered] = true;
+      updateStatsUI();
+      saveState();
+    }
+
+    function resetStreak() {
+      state.streak = 0;
+      updateStatsUI();
+      saveState();
+    }
+
+    // =========================================================
+    // 3. WEB AUDIO SYNTHESIZER (Click-free 650Hz Tone)
+    // =========================================================
+    let audioCtx = null;
+    let activeOsc = null;
+    let activeGain = null;
+    let playbackToken = 0;
+    let activeTimers = [];
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function startTone(lampEl = null) {
+      ensureAudio();
+      stopTone();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(650, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.setTargetAtTime(0.26, now, 0.008);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+
+      activeOsc = osc;
+      activeGain = gain;
+
+      document.getElementById("headerBeacon").classList.add("active");
+      if (lampEl) lampEl.classList.add("on");
+      if (navigator.vibrate) navigator.vibrate(15);
+    }
+
+    function stopTone(lampEl = null) {
+      if (activeGain && activeOsc && audioCtx) {
+        const now = audioCtx.currentTime;
+        const oscToStop = activeOsc;
+        activeGain.gain.setTargetAtTime(0.0001, now, 0.009);
+        setTimeout(() => {
+          try { oscToStop.stop(); oscToStop.disconnect(); } catch (_) {}
+        }, 45);
+      }
+      activeOsc = null;
+      activeGain = null;
+      document.getElementById("headerBeacon").classList.remove("active");
+      if (lampEl) lampEl.classList.remove("on");
+      document.querySelectorAll(".lamp").forEach(l => l.classList.remove("on"));
+    }
+
+    function cancelPlayback() {
+      playbackToken++;
+      activeTimers.forEach(clearTimeout);
+      activeTimers = [];
+      stopTone();
+    }
+
+    function getUnitMs() {
+      // Standard PARIS timing: 1200 / WPM
+      return Math.round(1200 / state.wpm);
+    }
+
+    function playMorseCode(codeString, { lampEl = null, signalContainer = null, onDone = null } = {}) {
+      cancelPlayback();
+      const myToken = playbackToken;
+      const unit = getUnitMs();
+
+      // Render symbols if container provided
+      let symbolEls = [];
+      if (signalContainer) {
+        signalContainer.innerHTML = "";
+        for (const ch of codeString) {
+          if (ch === "." || ch === "-") {
+            const el = document.createElement("div");
+            el.className = ch === "." ? "sym-dot" : "sym-dash";
+            if (!state.showHints && (signalContainer.id === "decoderSignal" || signalContainer.id === "blitzSignal")) {
+              el.style.display = "none";
+            }
+            signalContainer.appendChild(el);
+            symbolEls.push(el);
+          }
+        }
+        if (!state.showHints && (signalContainer.id === "decoderSignal" || signalContainer.id === "blitzSignal")) {
+          signalContainer.innerHTML = '<span style="color:var(--muted);font-size:0.9rem;">🎧 Audio-Only Mode (Visual hints off)</span>';
+        }
+      }
+
+      let idx = 0;
+      let symIdx = 0;
+
+      function step() {
+        if (myToken !== playbackToken) return;
+        if (idx >= codeString.length) {
+          if (onDone) onDone();
+          return;
+        }
+
+        const ch = codeString[idx++];
+        if (ch === " ") {
+          activeTimers.push(setTimeout(step, unit * 4));
+          return;
+        }
+        if (ch === "/") {
+          activeTimers.push(setTimeout(step, unit * 3));
+          return;
+        }
+
+        const duration = ch === "." ? unit : unit * 3;
+        const currentSymEl = symbolEls[symIdx++];
+        if (currentSymEl) currentSymEl.classList.add("lit");
+        startTone(lampEl);
+
+        activeTimers.push(setTimeout(() => {
+          if (myToken !== playbackToken) return;
+          stopTone(lampEl);
+          if (currentSymEl) currentSymEl.classList.remove("lit");
+          activeTimers.push(setTimeout(step, unit));
+        }, duration));
+      }
+
+      step();
+    }
+
+    function textToMorse(str) {
+      return str.toUpperCase().split("").map(c => MORSE[c] ? MORSE[c].code : "").join(" ");
+    }
+
+    function renderSignalDots(container, codeStr, ghost = false) {
+      container.innerHTML = "";
+      for (const ch of codeStr) {
+        if (ch === "." || ch === "-") {
+          const el = document.createElement("div");
+          el.className = (ch === "." ? "sym-dot" : "sym-dash") + (ghost ? " sym-ghost" : "");
+          container.appendChild(el);
+        }
+      }
+    }
+
+    // =========================================================
+    // 4. ACADEMY TAB
+    // =========================================================
+    function buildAcademy() {
+      const grid = document.getElementById("academyGrid");
+      grid.innerHTML = "";
+      const chars = TIERS[state.tier];
+
+      chars.forEach(ch => {
+        const card = document.createElement("div");
+        card.className = "char-card" + (state.mastered[ch] ? " mastered" : "");
+        card.innerHTML = `
+          <span class="letter">${ch}</span>
+          <span class="morse">${MORSE[ch].code}</span>
+        `;
+        card.addEventListener("click", () => {
+          document.querySelectorAll(".char-card").forEach(c => c.classList.remove("playing"));
+          card.classList.add("playing");
+          document.getElementById("spotTitle").textContent = `${ch}  (${MORSE[ch].code})`;
+          document.getElementById("spotMnemonic").textContent = `Rhythm clue: "${MORSE[ch].word}"`;
+          playMorseCode(MORSE[ch].code, {
+            signalContainer: document.getElementById("academySignal"),
+            onDone: () => card.classList.remove("playing")
+          });
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("playSosBtn").addEventListener("click", () => {
+      document.getElementById("spotTitle").textContent = "SOS (... --- ...)";
+      document.getElementById("spotMnemonic").textContent = "International distress call: 3 dots, 3 dashes, 3 dots!";
+      playMorseCode("... / --- / ...", {
+        signalContainer: document.getElementById("academySignal")
+      });
+    });
+
+    // =========================================================
+    // 5. SIGNAL DECODER QUIZ
+    // =========================================================
+    let decoderCurrent = null;
+    let decoderLocked = false;
+
+    function nextDecoderRound() {
+      decoderLocked = false;
+      document.getElementById("decoderFeedback").textContent = "";
+      const pool = TIERS[state.tier];
+      decoderCurrent = pool[Math.floor(Math.random() * pool.length)];
+
+      // Build 4 unique choices
+      const choices = new Set([decoderCurrent]);
+      while (choices.size < 4) {
+        choices.add(pool[Math.floor(Math.random() * pool.length)]);
+      }
+      const shuffled = Array.from(choices).sort(() => Math.random() - 0.5);
+
+      const optionsDiv = document.getElementById("decoderOptions");
+      optionsDiv.innerHTML = "";
+      shuffled.forEach(ch => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = ch;
+        btn.addEventListener("click", () => handleDecoderAnswer(ch, btn));
+        optionsDiv.appendChild(btn);
+      });
+
+      playDecoderSignal();
+    }
+
+    function playDecoderSignal() {
+      if (!decoderCurrent) return;
+      playMorseCode(MORSE[decoderCurrent].code, {
+        lampEl: document.getElementById("decoderLamp"),
+        signalContainer: document.getElementById("decoderSignal")
+      });
+    }
+
+    function handleDecoderAnswer(choice, btn) {
+      if (decoderLocked) return;
+      decoderLocked = true;
+      const fb = document.getElementById("decoderFeedback");
+
+      if (choice === decoderCurrent) {
+        btn.classList.add("correct");
+        awardXP(15, decoderCurrent);
+        fb.style.color = "var(--success)";
+        fb.textContent = `✓ Spot on! ${decoderCurrent} is ${MORSE[decoderCurrent].code} (+15 XP)`;
+        buildAcademy();
+        setTimeout(nextDecoderRound, 1100);
+      } else {
+        btn.classList.add("wrong");
+        resetStreak();
+        fb.style.color = "var(--danger)";
+        fb.textContent = `✗ That was ${decoderCurrent} (${MORSE[decoderCurrent].code}) — listen closely!`;
+        document.querySelectorAll("#decoderOptions .option-btn").forEach(b => {
+          if (b.textContent === decoderCurrent) b.classList.add("correct");
+        });
+        setTimeout(nextDecoderRound, 1600);
+      }
+    }
+
+    document.getElementById("replayDecoderBtn").addEventListener("click", playDecoderSignal);
+
+    // =========================================================
+    // 6. TELEGRAPH HERO (SENDER GAME)
+    // =========================================================
+    let senderWord = "SOS";
+    let senderIndex = 0;
+    let senderBuffer = "";
+    let keyDownTime = 0;
+    let keyIsDown = false;
+
+    function loadNewSenderWord() {
+      const words = FUN_WORDS[state.tier];
+      senderWord = words[Math.floor(Math.random() * words.length)];
+      senderIndex = 0;
+      senderBuffer = "";
+      document.getElementById("senderFeedback").textContent = "";
+      renderSenderUI();
+    }
+
+    function renderSenderUI() {
+      const box = document.getElementById("senderWordBox");
+      box.innerHTML = "";
+      senderWord.split("").forEach((ch, idx) => {
+        const el = document.createElement("div");
+        el.className = "target-char";
+        if (idx < senderIndex) el.classList.add("done");
+        else if (idx === senderIndex) el.classList.add("current");
+        el.textContent = ch;
+        box.appendChild(el);
+      });
+
+      const currentChar = senderWord[senderIndex];
+      document.getElementById("senderHintChar").textContent = currentChar || "✓";
+      document.getElementById("senderHintText").textContent =
+        currentChar ? (state.showHints ? MORSE[currentChar].code : "(Hints Off)") : "";
+
+      const inputDisp = document.getElementById("senderInputDisplay");
+      if (senderBuffer.length === 0) {
+        inputDisp.innerHTML = '<span style="color: var(--muted); font-size: 0.9rem;">Tap Dot / Dash to transmit...</span>';
+      } else {
+        renderSignalDots(inputDisp, senderBuffer);
+      }
+    }
+
+    function pushSenderSymbol(sym) {
+      if (state.activeTab !== "sender") return;
+      const targetChar = senderWord[senderIndex];
+      if (!targetChar) return;
+
+      senderBuffer += sym;
+      renderSenderUI();
+
+      const targetCode = MORSE[targetChar].code;
+      const fb = document.getElementById("senderFeedback");
+
+      if (senderBuffer === targetCode) {
+        fb.style.color = "var(--success)";
+        fb.textContent = `✓ Transmitted "${targetChar}"!`;
+        awardXP(20, targetChar);
+        buildAcademy();
+        senderIndex++;
+        senderBuffer = "";
+
+        if (senderIndex >= senderWord.length) {
+          fb.textContent = `🎉 Message "${senderWord}" sent! (+50 Bonus XP)`;
+          awardXP(50);
+          setTimeout(loadNewSenderWord, 1200);
+        } else {
+          setTimeout(() => {
+            renderSenderUI();
+          }, 260);
+        }
+      } else if (!targetCode.startsWith(senderBuffer)) {
+        fb.style.color = "var(--danger)";
+        fb.textContent = `Oops! "${targetChar}" starts with ${targetCode}. Try again!`;
+        resetStreak();
+        senderBuffer = "";
+        setTimeout(renderSenderUI, 350);
+      } else {
+        fb.textContent = "";
+      }
+    }
+
+    function triggerPaddle(sym, btnEl) {
+      btnEl.classList.add("pressed");
+      startTone();
+      const dur = sym === "." ? getUnitMs() : getUnitMs() * 2.4;
+      setTimeout(() => {
+        stopTone();
+        btnEl.classList.remove("pressed");
+      }, Math.min(dur, 260));
+      pushSenderSymbol(sym);
+    }
+
+    document.getElementById("dotPaddle").addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      triggerPaddle(".", e.currentTarget);
+    });
+
+    document.getElementById("dashPaddle").addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      triggerPaddle("-", e.currentTarget);
+    });
+
+    // Straight Key (Hold timing)
+    const straightKeyBtn = document.getElementById("straightKey");
+
+    function straightKeyPress() {
+      if (keyIsDown) return;
+      keyIsDown = true;
+      keyDownTime = performance.now();
+      straightKeyBtn.classList.add("pressed");
+      startTone();
+    }
+
+    function straightKeyRelease() {
+      if (!keyIsDown) return;
+      keyIsDown = false;
+      straightKeyBtn.classList.remove("pressed");
+      stopTone();
+      const elapsed = performance.now() - keyDownTime;
+      // Threshold scales gently with WPM (around 190ms at 13 WPM)
+      const threshold = Math.max(130, getUnitMs() * 2.0);
+      pushSenderSymbol(elapsed >= threshold ? "-" : ".");
+    }
+
+    straightKeyBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      straightKeyPress();
+    });
+    window.addEventListener("pointerup", straightKeyRelease);
+    window.addEventListener("pointercancel", straightKeyRelease);
+
+    document.getElementById("clearSenderBtn").addEventListener("click", () => {
+      senderBuffer = "";
+      renderSenderUI();
+    });
+
+    document.getElementById("skipSenderBtn").addEventListener("click", loadNewSenderWord);
+
+    // Keyboard Support for Telegraph Hero
+    window.addEventListener("keydown", (e) => {
+      if (state.activeTab !== "sender") return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (!e.repeat) straightKeyPress();
+      } else if (e.key === "." || e.key.toLowerCase() === "z" || e.code === "ArrowLeft") {
+        e.preventDefault();
+        triggerPaddle(".", document.getElementById("dotPaddle"));
+      } else if (e.key === "-" || e.key.toLowerCase() === "x" || e.code === "ArrowRight") {
+        e.preventDefault();
+        triggerPaddle("-", document.getElementById("dashPaddle"));
+      } else if (e.code === "Backspace") {
+        senderBuffer = "";
+        renderSenderUI();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "Space" && state.activeTab === "sender") {
+        e.preventDefault();
+        straightKeyRelease();
+      }
+    });
+
+    // =========================================================
+    // 7. SIGNAL BLITZ (60s ARCADE)
+    // =========================================================
+    let blitzInterval = null;
+    let blitzTime = 60;
+    let blitzScore = 0;
+    let blitzCombo = 1;
+    let blitzCurrent = null;
+    let blitzRunning = false;
+
+    function startBlitz() {
+      blitzRunning = true;
+      blitzTime = 60;
+      blitzScore = 0;
+      blitzCombo = 1;
+      document.getElementById("blitzTimer").textContent = "60s";
+      document.getElementById("blitzScore").textContent = "0";
+      document.getElementById("blitzCombo").textContent = "x1";
+      document.getElementById("blitzIdle").style.display = "none";
+      document.getElementById("blitzActive").style.display = "block";
+      document.getElementById("blitzFeedback").textContent = "";
+
+      clearInterval(blitzInterval);
+      blitzInterval = setInterval(() => {
+        blitzTime--;
+        document.getElementById("blitzTimer").textContent = `${blitzTime}s`;
+        if (blitzTime <= 0) {
+          endBlitz();
+        }
+      }, 1000);
+
+      nextBlitzQuestion();
+    }
+
+    function endBlitz() {
+      blitzRunning = false;
+      clearInterval(blitzInterval);
+      cancelPlayback();
+      document.getElementById("blitzActive").style.display = "none";
+      document.getElementById("blitzIdle").style.display = "block";
+
+      if (blitzScore > state.bestBlitz) {
+        state.bestBlitz = blitzScore;
+      }
+      awardXP(Math.round(blitzScore / 5));
+      document.getElementById("startBlitzBtn").textContent =
+        `🏁 Time's Up! Score: ${blitzScore} — Play Again?`;
+    }
+
+    function nextBlitzQuestion() {
+      if (!blitzRunning) return;
+      const pool = TIERS[state.tier];
+      blitzCurrent = pool[Math.floor(Math.random() * pool.length)];
+
+      const choices = new Set([blitzCurrent]);
+      while (choices.size < 4) {
+        choices.add(pool[Math.floor(Math.random() * pool.length)]);
+      }
+      const shuffled = Array.from(choices).sort(() => Math.random() - 0.5);
+
+      const div = document.getElementById("blitzOptions");
+      div.innerHTML = "";
+      shuffled.forEach(ch => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = ch;
+        btn.addEventListener("click", () => {
+          if (!blitzRunning) return;
+          const fb = document.getElementById("blitzFeedback");
+          if (ch === blitzCurrent) {
+            blitzScore += 10 * blitzCombo;
+            blitzCombo = Math.min(8, blitzCombo + 1);
+            fb.style.color = "var(--success)";
+            fb.textContent = `⚡ +${10 * (blitzCombo - 1)} pts!`;
+          } else {
+            blitzCombo = 1;
+            fb.style.color = "var(--danger)";
+            fb.textContent = `Missed! (${blitzCurrent} = ${MORSE[blitzCurrent].code})`;
+          }
+          document.getElementById("blitzScore").textContent = blitzScore;
+          document.getElementById("blitzCombo").textContent = `x${blitzCombo}`;
+          nextBlitzQuestion();
+        });
+        div.appendChild(btn);
+      });
+
+      playMorseCode(MORSE[blitzCurrent].code, {
+        lampEl: document.getElementById("blitzLamp"),
+        signalContainer: document.getElementById("blitzSignal")
+      });
+    }
+
+    document.getElementById("startBlitzBtn").addEventListener("click", startBlitz);
+    document.getElementById("replayBlitzBtn").addEventListener("click", () => {
+      if (blitzCurrent && blitzRunning) {
+        playMorseCode(MORSE[blitzCurrent].code, {
+          lampEl: document.getElementById("blitzLamp"),
+          signalContainer: document.getElementById("blitzSignal")
+        });
+      }
+    });
+
+    // =========================================================
+    // 8. NAVIGATION & GLOBAL CONTROLS
+    // =========================================================
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        cancelPlayback();
+        if (blitzRunning && btn.dataset.tab !== "arcade") {
+          clearInterval(blitzInterval);
+          blitzRunning = false;
+          document.getElementById("blitzActive").style.display = "none";
+          document.getElementById("blitzIdle").style.display = "block";
+        }
+
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        state.activeTab = btn.dataset.tab;
+        document.getElementById(state.activeTab).classList.add("active");
+
+        if (state.activeTab === "decoder") nextDecoderRound();
+        if (state.activeTab === "sender") loadNewSenderWord();
+      });
+    });
+
+    document.getElementById("tierSelect").addEventListener("change", (e) => {
+      state.tier = e.target.value;
+      saveState();
+      buildAcademy();
+      if (state.activeTab === "decoder") nextDecoderRound();
+      if (state.activeTab === "sender") loadNewSenderWord();
+    });
+
+    document.getElementById("wpmRange").addEventListener("input", (e) => {
+      state.wpm = Number(e.target.value);
+      document.getElementById("wpmLabel").textContent = state.wpm;
+      saveState();
+    });
+
+    document.getElementById("hintToggle").addEventListener("change", (e) => {
+      state.showHints = e.target.checked;
+      saveState();
+      if (state.activeTab === "sender") renderSenderUI();
+    });
+
+    // Boot
+    loadState();
+    buildAcademy();
+  </script>
+</body>
+</html>
